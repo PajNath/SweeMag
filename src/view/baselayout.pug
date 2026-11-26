@@ -1,0 +1,18 @@
+doctype html
+-var title='SweeMag App'
+html
+  head
+    title= title
+    link(rel='stylesheet', href='/css/style.css')
+    script(defer, src='https://use.fontawesome.com/releases/v5.0.8/js/all.js')
+  body
+    .LogoBox
+      img.Logo(src='/images/EarthBfield_CreditsESA.jpg')
+    .LogoSpacer
+
+    block content
+
+    .FooterSpacer
+    .Footer
+      | #{title} -- Copyright 2026 
+      a(href='mailto:ausc26@student.bth.se') Audrey Schillings      

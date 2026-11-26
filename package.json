@@ -1,0 +1,18 @@
+{
+  "name": "SweeMag",
+  "version": "1.0.0",
+  "description": "Magnetic Scale for station in Sweden app",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon --legacy-watch src/app.js"
+  },
+  "author": "Audrey N G Schillings",
+  "license": "CC BY-NC 4.0",
+  "dependencies": {
+    "express": "^4.18.1",
+    "node-fetch": "^2.6.7",
+    "mongoose": "^6.3.3",
+    "pug": "^3.0.2",
+    "socket.io": "^4.5.0"
+  }
+}
