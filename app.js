@@ -1,49 +1,42 @@
+//constants to make it works on between info and the webpage
 const express = require('express');
 const app = express();
 const port = 3000;
+const os = require('os');
 const server = require('http').createServer(app);
 const io = require('socket.io')(server);
-const fetch = require('node-fetch');
-const os = require('os');
 var path = require('path');
 
-// TextManager manages all the texts in the database
-const TextManager = require('./simpleTextManager.js');
+// DataManager manages all the data in the (mongo) database
+// Dispatcher manages the job queue
+const DataManager = require('./dataManager');
+//const Dispatcher = require('./dispatcher');
 
 // const serverIDMessage = { message: 'Server id: ' + os.hostname() };
-const serverIDMessage = {}; // No message
+const serverIDMessage = { message: 'Welcome to my app'}; // No message
 
-// Set up Page Renderer
+// setting up the webpage style and logo of the app
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'pug');
 app.use(express.static(path.join(__dirname, 'public')));
+
 
 // Define the routes
 // --------------------
 var router = express.Router();
 router.get('/', startPage);
-router.get('/add', addAStationPage);
-router.get('/scale', MagStationPage);
+router.get('/downloaddata', addDataPage);
+//router.get('/list', listTextsPage);
 app.use('/', router);
 
 function startPage(req, res) {
     console.log('Loading start page from: ' + req.hostname);
-//    return res.render('index', serverIDMessage);
-    return MagStationPage(req, res);
+    return res.render('index', serverIDMessage);
 }
 
-function addAStationPage(req, res) {
-    console.log('Serving the "Add a new magnetic station" page...');
-    return res.render('addStation');
-}
-
-function MagStationPage(req, res) {
-    console.log('Listing of added magnetic stations.');
-    let tm = new TextManager();
-    return tm.connect()
-        .then( tm.listTexts )
-        .then(texts => res.render('index', {textList: texts,
-                                                ...serverIDMessage}) );
+function addDataPage(req, res) {
+    console.log('Serving the "download data FMI" page...');
+    return res.render('addDataFMI');
 }
 
 // Listen for a client, set up what to do on specific messages on the socket
@@ -52,8 +45,8 @@ io.on('connection', socket => {
     console.log('user connected', socket.id);
     socket.emit('clientConnect', {message: 'Welcome, new client'});
 
-    socket.on('search', searchTexts );
-    socket.on('addStation', addStation)    
+    //socket.on('search', searchTexts );
+    socket.on('addDataFMI', addData)    
     socket.on('disconnect', () => { console.log('user disconnected'); });
 
     // Functions to handle messages from the (web) client
@@ -62,54 +55,75 @@ io.on('connection', socket => {
     // I suppose I could curry up the socket variable into the method
     // call, but that sounds lime work.
     // --------------------
-    function searchTexts(message) {
-        // Fetch the available texts from TextManager
-        // Let the Dispatcher format them as "jobs"
-        // Then dispatch the search
-        let tm = new TextManager();
-        return tm.connect()
-            .then( () => tm.simpleSearch(message.search))
-            .then( result => result.flat().map(r => {
-                let cleaned = r.contents.replace(/[\n\r]/g, ' ').trim();
-                let startPosition = cleaned.search(message.search) - 50;
-                if (0 > startPosition) {
-                    startPosition = 0;
-                }                
-                return JSON.stringify({ textTitle: r.name, contents: cleaned.substring(startPosition,startPosition+100)})
-            }))
-            .then( result => result.forEach( r => socket.emit('answer', r )))
-            .then( () => socket.emit('done', {msg: 'done'} ))
-            .catch( err => {
-                console.log("Error while searching:", err)
-                socket.emit('abort', 'Could not complete search.');
-            });
-    }
+    // function searchTexts(message) {
+    //     // Fetch the available texts from TextManager
+    //     // Let the Dispatcher format them as "jobs"
+    //     // Then dispatch the search
+    //     let tm = new TextManager();
+    //     let dispatcher = new Dispatcher();
+    //     return tm.connect()
+    //         .then( tm.listTexts )
+    //         .then( texts => dispatcher.formatJobs(message.search, texts, socket.id) )
+    //         .then( jobs => dispatcher.dispatchSearch(message.search, jobs, socket) );
+    // }
 
-    function addStation(message) {
-        let starttime = "20260119";
-	let length = "1440";
-	let format = "text2";
-	let station = "ABK";
-	let sample_rate = "600"; 
-	let url = message.url || 'https://gutenberg.org/cache/epub/2600/pg2600.txt'
+    function addData(message) {
+        let url = message.url || 'https://gutenberg.org/cache/epub/2600/pg2600.txt'
         let title = message.title || 'War and Peace'
-        console.log('Adding Text', title, 'from', url);
+        console.log('Adding station', title, 'from', url);
         return fetch(url)
             .then(res => res.text())
             .then(text => {
-                console.log('Fetched station: ', text.substring(1,80))
+                console.log('Fetched text: ', text.substring(1,80))
                 let tm = new TextManager();
                 return tm.connect()
-                    .then( () => tm.addStation(title, text) )
+                    .then( () => tm.addData(title, text) )
             })
-            .then( () => socket.emit('textAdded', title) )
+            .then( () => socket.emit('stationAdded', title) )
             .then(() => console.log('Station added.'))
-            .catch( err => {
-                console.log('Could not add text. Error', err);
-                socket.emit('abort', 'Could not add text.');
+            .catch( (err) => {
+                console.log('Could not add station. Error', err);
+                socket.emit('abort', 'Could not add station.');
             });
     }
 });
+
+
+
+function downloaddata(message) {
+    let station = message.station || "ABK";    
+    let starttime = message.starttime || "20260119";
+    
+    //constants defined by me
+    const length = "1440";
+    const format = "text2";
+    const sample_rate = "600"; 
+    console.log('Adding station', station, 'with start time', starttime);    
+	
+    let url =
+    `https://space.fmi.fi/image/www/data_download.php?`+
+    `starttime=${starttime}&length=${length}&format=${format}`+
+    `&stations=${station}&sample_rate=${sample_rate}`;
+
+    // look if url correct
+    console.log(url);
+    console.log(JSON.stringify(url));
+    return fetch(url)
+            .then(res => res.text())
+            .then(text => {
+                console.log('Fetched station: ', text.substring(1,80))
+                let tm = new DataManager();
+                return tm.connect()
+                    .then( () => tm.addData(station, text) )
+            })
+            .then( () => socket.emit('stationAdded', station) )
+            .then(() => console.log('Station added.'))
+            .catch( (err) => {
+                console.log('Could not add station. Downloading failed. Error', err);
+                socket.emit('abort', 'Could not add station.');
+            });
+        }
+
 
 // Simple error handling
 // --------------------
@@ -134,7 +148,7 @@ app.use(function(err, req, res, next) {
         console.log(req.ip);
         console.log(req.ips);
         console.log(req.hostname);
-        console.log(req.headers);  
+        console.log(req.headers);   
     }     
     
     // render the error page
@@ -142,16 +156,8 @@ app.use(function(err, req, res, next) {
     res.render('error');
 });
 
-
-// All done, start listening
+// All done, start listening (server -> because it is defined earlier!)
 server.listen(port, () => {
-    console.log(`QuoteFinder app listening on port ${port}`);
+    console.log(`SweeMag app listening on port ${port}`);
     console.log('Server id:', os.hostname());
-		console.log("Starting a connection just to test it...");
-		try {
-				new TextManager().connect();
-		} catch (err) {
-				// Do nothing
-		}
 });
-
