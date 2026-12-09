@@ -61,7 +61,7 @@ class DataManager {
                 .save()
                 .catch(err=> console.log('Error when uploading data to db:',err.message))
             }
-        }
+        });
     }
     
     listStation() {

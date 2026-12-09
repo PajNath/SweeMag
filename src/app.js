@@ -20,6 +20,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'pug');
 app.use(express.static(path.join(__dirname, 'public')));
 
+console.log('setting up webpage');
 
 // Define the routes
 // --------------------
@@ -28,6 +29,8 @@ router.get('/', startPage);
 router.get('/downloaddata', addDataPage);
 router.get('/liststation', listStationAdded);
 app.use('/', router);
+
+console.log('define the routes');
 
 function startPage(req, res) {
     console.log('Loading start page from: ' + req.hostname);
@@ -50,6 +53,9 @@ function listStationAdded(req, res) {
 
 // Listen for a client, set up what to do on specific messages on the socket
 // --------------------
+
+console.log('setting up connection/socket');
+
 io.on('connection', socket => {
     console.log('user connected', socket.id);
     socket.emit('clientConnect', {message: 'Welcome, new client'});
@@ -76,25 +82,25 @@ io.on('connection', socket => {
             //.then( jobs => dispatcher.dispatchSearch(message.search, jobs, socket) );
     }
 
-function downloaddata(message) {
-    let station = message.station || "ABK";    
-    let starttime = message.starttime || "20260119";
-    
-    //constants defined by me
-    const length = "1440";
-    const format = "text2";
-    const sample_rate = "600"; 
-    console.log('Adding station', station, 'with start time', starttime);    
-	
-    let url =
-    `https://space.fmi.fi/image/www/data_download.php?`+
-    `starttime=${starttime}&length=${length}&format=${format}`+
-    `&stations=${station}&sample_rate=${sample_rate}`;
+    function downloaddata(message) {
+        let station = message.station || "ABK";    
+        let starttime = message.starttime || "20260119";
+        
+        //constants defined by me
+        const length = "1440";
+        const format = "text2";
+        const sample_rate = "600"; 
+        console.log('Adding station', station, 'with start time', starttime);    
+        
+        let url =
+        `https://space.fmi.fi/image/www/data_download.php?`+
+        `starttime=${starttime}&length=${length}&format=${format}`+
+        `&stations=${station}&sample_rate=${sample_rate}`;
 
-    // look if url correct
-    console.log(url);
-    console.log(JSON.stringify(url));
-    return fetch(url)
+        // look if url correct
+        console.log(url);
+        console.log(JSON.stringify(url));
+        return fetch(url)
             .then(res => res.text())
             .then(sta => {
                 console.log('Fetched station: ', sta.substring(1,80))
@@ -108,7 +114,9 @@ function downloaddata(message) {
                 console.log('Could not add station. Downloading failed. Error', err);
                 socket.emit('abort', 'Could not add station.');
             });
-        }
+            
+    }
+});
 
 // Simple error handling
 // --------------------
@@ -126,6 +134,7 @@ app.use(function(err, req, res, next) {
     res.locals.message = err.message;
     res.locals.error = req.app.get('env') === 'development' ? err : {};
 
+    console.log('code is passing here');
     if ('/favicon.ico' != req.url) {        
         let ip = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
         console.log('Error %d, remoteAddress: %s', err.status, ip);
