@@ -26,17 +26,26 @@ app.use(express.static(path.join(__dirname, 'public')));
 var router = express.Router();
 router.get('/', startPage);
 router.get('/downloaddata', addDataPage);
-//router.get('/list', listTextsPage);
+router.get('/liststation', listStationAdded);
 app.use('/', router);
 
 function startPage(req, res) {
     console.log('Loading start page from: ' + req.hostname);
-    return res.render('index', serverIDMessage);
+    return res.render('indexlist', serverIDMessage);
 }
 
 function addDataPage(req, res) {
     console.log('Serving the "download data FMI" page...');
     return res.render('addDataFMI');
+}
+
+function listStationAdded(req, res) {
+    console.log('Listing available station.');
+    let tm = new DataManager();
+    return tm.connect()
+        .then( tm.listStation )
+        .then(stations => res.render('indexlist', {stationList: stations,
+                                                ...serverIDMessage}) );
 }
 
 // Listen for a client, set up what to do on specific messages on the socket
@@ -45,8 +54,8 @@ io.on('connection', socket => {
     console.log('user connected', socket.id);
     socket.emit('clientConnect', {message: 'Welcome, new client'});
 
-    //socket.on('search', searchTexts );
-    socket.on('addDataFMI', addData)    
+    socket.on('search', searchStation );
+    socket.on('addDataFMI', downloaddata)    
     socket.on('disconnect', () => { console.log('user disconnected'); });
 
     // Functions to handle messages from the (web) client
@@ -55,40 +64,17 @@ io.on('connection', socket => {
     // I suppose I could curry up the socket variable into the method
     // call, but that sounds lime work.
     // --------------------
-    // function searchTexts(message) {
-    //     // Fetch the available texts from TextManager
-    //     // Let the Dispatcher format them as "jobs"
-    //     // Then dispatch the search
-    //     let tm = new TextManager();
-    //     let dispatcher = new Dispatcher();
-    //     return tm.connect()
-    //         .then( tm.listTexts )
-    //         .then( texts => dispatcher.formatJobs(message.search, texts, socket.id) )
-    //         .then( jobs => dispatcher.dispatchSearch(message.search, jobs, socket) );
-    // }
-
-    function addData(message) {
-        let url = message.url || 'https://gutenberg.org/cache/epub/2600/pg2600.txt'
-        let title = message.title || 'War and Peace'
-        console.log('Adding station', title, 'from', url);
-        return fetch(url)
-            .then(res => res.text())
-            .then(text => {
-                console.log('Fetched text: ', text.substring(1,80))
-                let tm = new TextManager();
-                return tm.connect()
-                    .then( () => tm.addData(title, text) )
-            })
-            .then( () => socket.emit('stationAdded', title) )
-            .then(() => console.log('Station added.'))
-            .catch( (err) => {
-                console.log('Could not add station. Error', err);
-                socket.emit('abort', 'Could not add station.');
-            });
+    function searchStation(message) {
+        // Fetch the available texts from TextManager
+        // Let the Dispatcher format them as "jobs"
+        // Then dispatch the search
+        let tm = new DataManager();
+        //let dispatcher = new Dispatcher();
+        return tm.connect()
+            .then( tm.listStation ) //.pug file
+           // .then( stations => dispatcher.formatJobs(message.search, stations, socket.id) )
+            //.then( jobs => dispatcher.dispatchSearch(message.search, jobs, socket) );
     }
-});
-
-
 
 function downloaddata(message) {
     let station = message.station || "ABK";    
@@ -110,11 +96,11 @@ function downloaddata(message) {
     console.log(JSON.stringify(url));
     return fetch(url)
             .then(res => res.text())
-            .then(text => {
-                console.log('Fetched station: ', text.substring(1,80))
+            .then(sta => {
+                console.log('Fetched station: ', sta.substring(1,80))
                 let tm = new DataManager();
                 return tm.connect()
-                    .then( () => tm.addData(station, text) )
+                    .then( () => tm.addData(station, sta) )
             })
             .then( () => socket.emit('stationAdded', station) )
             .then(() => console.log('Station added.'))
@@ -123,7 +109,6 @@ function downloaddata(message) {
                 socket.emit('abort', 'Could not add station.');
             });
         }
-
 
 // Simple error handling
 // --------------------
