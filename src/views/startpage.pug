@@ -1,0 +1,17 @@
+extends baselayout
+
+block content
+  script(src='https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js')
+  .Titlecenter
+    h1 SweeMag - Welcome to Sweden magnetometer app
+  if message
+    .MessageBox
+      p.message #{message}
+      // a(href=msgurl) [View]
+  .MapBox 
+    img.Frontillustration(src='/images/FrontillustrationApp_AICopilot.png')
+    p.HelText Earth's magnetosphere and a magnetometer. Credits: AI Copilot 2026 by AS. 
+  .Status
+    div#Status
+  .Results
+    div#Results

@@ -34,7 +34,8 @@ console.log('define the routes');
 
 function startPage(req, res) {
     console.log('Loading start page from: ' + req.hostname);
-    return res.render('indexlist', serverIDMessage);
+    return res.render('startpage');
+    //return res.render('indexlist', serverIDMessage);
 }
 
 function addDataPage(req, res) {
@@ -46,8 +47,8 @@ function listStationAdded(req, res) {
     console.log('Listing available station.');
     let tm = new DataManager();
     return tm.connect()
-        .then( tm.listStation )
-        .then(stations => res.render('indexlist', {stationList: stations,
+        .then( tm. listStation )
+        .then(stations => res.render('indexstationlist', {stationList: stations,
                                                 ...serverIDMessage}) );
 }
 

@@ -103,7 +103,40 @@ table, td {
     box-sizing: content-box;
     margin-bottom: 0.5em;
     padding: 10px
-}               
+}  
+
+.HelpText {
+    font-size: 10px;
+    color: grey;
+    margin-top: 3px;
+    margin-bottom: 10px;
+}
+
+.Titlecenter {
+    text-align: center;
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.MapBox {
+    text-align: center;
+    margin: 30px;
+}
+
+.StationMap {
+    width: 800px;
+    max-width: 75%;
+    border: 1px solid #999;
+    border-radius: 5px;
+}
+
+.Frontillustration {
+    width: 800px;
+    max-width: 100%;
+    border: 1px solid #999;
+    border-radius: 5px;
+}
+
 
 .resultItem {
     padding: 10px;

@@ -1,2 +1,5 @@
 # Dependency directories
 node_modules/
+
+# unecessary files -> not used but keep in case 
+/src/views/listStation.pug
