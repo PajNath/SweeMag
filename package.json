@@ -1,6 +1,6 @@
 {
   "name": "sweemag-test1",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Magnetic Scale for station in Sweden app",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
