@@ -1,0 +1,4 @@
+node_modules
+
+/src/searchStrategyBuilder.js
+/src/fuzzySentenceSearcher.js

@@ -10,10 +10,10 @@ var path = require('path');
 // DataManager manages all the data in the (mongo) database
 // Dispatcher manages the job queue
 const DataManager = require('./dataManager');
-//const Dispatcher = require('./dispatcher');
+const Dispatcher = require('./dispatcher');
 
-// const serverIDMessage = { message: 'Server id: ' + os.hostname() };
-const serverIDMessage = { message: 'Welcome to my app'}; // No message
+//const serverIDMessage = { message: 'Server id: ' + os.hostname() };
+const serverIDMessage = {}; // No message
 
 // setting up the webpage style and logo of the app
 app.set('views', path.join(__dirname, 'views'));
@@ -35,7 +35,6 @@ console.log('define the routes');
 function startPage(req, res) {
     console.log('Loading start page from: ' + req.hostname);
     return res.render('startpage');
-    //return res.render('indexlist', serverIDMessage);
 }
 
 function addDataPage(req, res) {
@@ -76,11 +75,11 @@ io.on('connection', socket => {
         // Let the Dispatcher format them as "jobs"
         // Then dispatch the search
         let tm = new DataManager();
-        //let dispatcher = new Dispatcher();
+        let dispatcher = new Dispatcher();
         return tm.connect()
-            .then( tm.listStation ) //.pug file
-           // .then( stations => dispatcher.formatJobs(message.search, stations, socket.id) )
-            //.then( jobs => dispatcher.dispatchSearch(message.search, jobs, socket) );
+            .then( tm.listStation ) // function in the DataManager file!
+            .then( stations => dispatcher.formatJobs(message.search, stations, socket.id) )
+            .then( jobs => dispatcher.dispatchSearch(message.search, jobs, socket) );
     }
 
     function downloaddata(message) {

@@ -27,19 +27,20 @@ class DataManager {
     }
 
     dataSearch() {
+        console.log('enter dataSearch in DataManager');
         let testJob= {station: 'ABK', starttime: '20260119',};        
         return this.startSearch(testJob);
     }
 
     startSearch(job) {
-        console.log('Starting search of data');   
+        console.log('Starting search of data from DataManager');   
         //fix the start and end time to one day (00:00 - 59:59) -> user entry YYYYMMDD
         const startingDate = new Date(job.starttime)
         startingDate.setHours(0,0,0,0)
         const endingDate = new Date(job.starttime)
         endingDate.setHours(23,59,59,999)
 
-        return SEStation.find({station: job.station, dbtime: 
+        return Data.find({station: job.station, dbtime: 
             {$gte: startingDate, $lte: endingDate}
          });
   
@@ -47,13 +48,13 @@ class DataManager {
 
     addData(station, data) {
         data = data || ''; 
-        //console.log('Storing data to database');
+        console.log('Storing data to database');
         let lines = data.split(/\n/);
         lines.forEach(line=>{
             let mag = line.trim().split(/\s+/);
             if (mag.length===9){
-                new SEStation({station:station,
-                    dtime: new Date(`${mag[0]}-${mag[1]}-${mag[2]}T${mag[3]}:${mag[4]}:${mag[5]}Z`),
+                new Data({station:station,
+                    dbtime: new Date(`${mag[0]}-${mag[1]}-${mag[2]}T${mag[3]}:${mag[4]}:${mag[5]}Z`),
                     X: Number(mag[6]),
                     Y: Number(mag[7]),
                     Z: Number(mag[8]),
@@ -66,12 +67,12 @@ class DataManager {
     
     listStation() {
         console.log('Retrieving available station (loaded)...');
-        return SEStation.distinct('station');
+        return Data.distinct('station');
     }
 
     _populateTestData() {
         console.log('Adding a station entry to the database.');
-        return new SEStation({station:'ABKtest', dbtime: '2025-11-30T15:45:12.345Z', X: 30, Y: 40, Z: -50})
+        return new Data({station:'ABKtest', dbtime: '2025-11-30T15:45:12.345Z', X: 30, Y: 40, Z: -50})
             .save()
             .catch(err => console.log('Error while inserting fake test data:', err.message));
     }  

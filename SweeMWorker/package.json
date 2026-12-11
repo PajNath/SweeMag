@@ -1,0 +1,15 @@
+{
+  "name": "sweemworker",
+  "version": "1.0.0",
+  "description": "backend worker for SweeMag app",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon --legacy-watch src/app.js"
+  },
+  "author": "Audrey Schillings",
+  "license": "CC BY-NC 4.0",
+  "dependencies": {
+    "express": "^4.18.1",
+    "mongoose": "^6.3.3"
+  }
+}

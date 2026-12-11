@@ -1,12 +1,11 @@
 extends baselayout
 
-//explanation details of this file in notebook!
 block content
   script(src='https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js')
   script(src='/socket.io/socket.io.js')
   script(src='/js/main.js')
   .Titlecenter
-   h1 SweeMag - Search for the available stations in the database
+    h1 SweeMag - Search for the available stations in the database
   if message
     .MessageBox
       p.message #{message}
@@ -14,7 +13,7 @@ block content
   .SearchBox
     span.label Enter Station:
     input#search(type='search', placeholder='Station to search for')
-    p.HelxText Potential available stations are ABK, KIR, JCK, LYC, HAS, NRA, AAL, UPS, FKP, GOT, VXJ
+    p.HelpText Potential available stations are ABK, KIR, JCK, LYC, HAS, NRA, AAL, UPS, FKP, GOT, VXJ
   .SearchResults
     div#WorkerStatus
       span#WorkerHeading
@@ -22,8 +21,8 @@ block content
     h2#SearchStatus
     div#Results
     div#Stations
-      if stationList
-        h2 Available Stations
-        ol
-          each val in stationList
-            li= val
+    if stationList
+      h2 Available Stations
+      ol
+        each val in stationList
+          li= val

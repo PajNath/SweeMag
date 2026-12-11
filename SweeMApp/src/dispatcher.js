@@ -20,11 +20,11 @@ class Dispatcher {
         this.WORKER = process.env.WORKER || DEFAULTWORKER;
     }
 
-    formatJobs(searchString, texts) {
-        if (0 == texts.length) {
-            console.log('WARNING: No texts are available, no jobs will be created.');
+    formatJobs(searchString, station) {
+        if (0 == station.length) {
+            console.log('WARNING: No data are available, no jobs will be created.');
         }
-        return texts.map( t => { return {searchString: searchString, textTitle: t};});
+        return station.map( t => { return {searchString: searchString, textTitle: t};});
     }
 
     dispatchSearch(searchString, jobs, socket) {
@@ -32,7 +32,7 @@ class Dispatcher {
         let baseurl = 'http://' + this.WORKER + ':3000';
 
         if (0 >= jobs.length) {
-            socket.emit('done', {msg: 'no texts available' }); 
+            socket.emit('done', {msg: 'no data available' }); 
             return 'DONE'
         };        
 

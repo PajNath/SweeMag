@@ -2,4 +2,6 @@
 node_modules/
 
 # unecessary files -> not used but keep in case 
-/src/views/listStation.pug
+SweeMApp/src/views/listStation.pug
+SweeMWorker/src/searchStrategyBuilder.js
+SweeMWorker/src/fuzzySentenceSearcher.js
