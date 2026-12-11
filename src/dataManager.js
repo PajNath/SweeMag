@@ -52,7 +52,7 @@ class DataManager {
         lines.forEach(line=>{
             let mag = line.trim().split(/\s+/);
             if (mag.length===9){
-                new DateFormat({station:station,
+                new SEStation({station:station,
                     dtime: new Date(`${mag[0]}-${mag[1]}-${mag[2]}T${mag[3]}:${mag[4]}:${mag[5]}Z`),
                     X: Number(mag[6]),
                     Y: Number(mag[7]),

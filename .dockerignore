@@ -1,2 +1,5 @@
 # Dependency directories
 node_modules/
+
+# don't need that file 
+/src/views/indexstationlist.pug
