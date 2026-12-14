@@ -5,7 +5,7 @@ const server = require('http').createServer(app);
 const os = require('os');
 
 const DataManager = require('./dataManager');
-const ActiveSearchStrategy = require('./IAGAcodeSearcher');
+const IAGAcodeSearcher = require('./IAGAcodeSearcher');
 
 // Express setup -> to talk with the dispatcher!
 // --------------------
@@ -16,18 +16,29 @@ app.use('/', router);
 
 // Here's the core of the poodle
 // --------------------
-function startSearch(req, res) {
+async function startSearch(req, res) {
     if (!req.params.stationCode) return res.send('EMPTY');
     let stationCode = req.params.stationCode
     //let title = req.params.textTitle.replaceAll('+', ' ').trim();
     //let searchTerm = req.params.searchString.replaceAll('+', ' ').trim();
-    //let newdataManager = new DataManager();
-    let stationSearcher = new ActiveSearchStrategy();
-    console.log('Searching station: ', stationCode);
-    return stationSearcher
-        .search(stationCode)
-        .then(dates => res.send(dates));
+    let newdataManager = new DataManager();
+    // try to connection if fails directly to catch! 
+    try {
+        //waiting to mongo connection to avoid crashing the app...
+        await newdataManager.connect();
+        let stationSearcher = new ActiveSearchStrategy();
+        console.log('Searching station: ', stationCode);
+        //because search function async -> should also wait to getthe results!
+        let dates = await stationSearcher.search(stationCode);
+        return res.send(dates);
+    }
+    catch (err) {
+        console.error('Search failed:', err);
+        //code for http status error
+        return res.status(500).send('Search failed');
+    }
 }
+
 
 // Simple error handling
 // --------------------

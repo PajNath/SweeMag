@@ -1,0 +1,35 @@
+version: "4.2"
+services:
+  app:
+    image: sweet-testvs4
+    ports:
+      - 8082:3000
+    volumes:
+      - ./SweeMApp/src:/app/src
+    environment:
+      TEXTSTORE_HOST: textstore
+      WORKER: worker
+      TIMEOUT: 10
+
+  worker:
+    image: sweetworker-testvs1
+    volumes:
+      - ./SweeMWorker/src:/app/src
+    deploy:
+      replicas: 2
+    environment:
+      TEXTSTORE_HOST: textstore
+      
+  textstore:
+    image: mongo
+    restart: always
+    command: --quiet --syslog
+    expose:
+      - "27017"
+    volumes:
+      - textstore-data:/data/db
+      - mongo-config:/data/configdb
+
+volumes:
+  textstore-data:
+  mongo-config:

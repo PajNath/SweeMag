@@ -83,6 +83,7 @@ io.on('connection', socket => {
     }
 
     function downloaddata(message) {
+        console.log('download data function')
         let station = message.station || "ABK";    
         let starttime = message.starttime || "20260119";
         

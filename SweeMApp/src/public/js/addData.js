@@ -9,12 +9,12 @@
         // this line add the spinning icon on the webpage ...
         $('#Status').html('<i class="fas fa-spinner fa-spin fa-2x"></i>');
         console.log('adding station data ', station);
-        socket.emit('addData', {station:station, time_period:time_period});
+        socket.emit('addDataFMI', {station:station, starttime:time_period});
         $('#Results').html('<p>');
     }
     
     // Sucess response from the server
-    socket.on('StationAdded', msg => {
+    socket.on('stationAdded', msg => {
         console.log('Station added', msg);
         $('#Status').html('');
         $('#Results').append('Station data added to Database. Station: <i>' + msg + '</i></p>');

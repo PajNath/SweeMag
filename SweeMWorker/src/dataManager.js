@@ -19,10 +19,11 @@ class DataManager {
 
         let connection = `mongodb://${dbServer}/${dbName}`
         return mongoose.connect(connection)
-            //.then( () => console.log('Connected to database', dbName))
+            .then( () => console.log('Connected to database', dbName))
             .catch( (err) => {
                 console.error('Database connection error', dbName);
                 console.error('Trying to connect to server:', connection);
+                throw err;
             });
     }
 
