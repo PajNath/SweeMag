@@ -1,6 +1,6 @@
 const fetch = require('node-fetch');
 const DEFAULTTIMEOUT = 20;
-const DEFAULTWORKER = "qfworkerv3"
+const DEFAULTWORKER = "sweemagworkerv3"
 
 // Dispatcher manages the job queues
 // - Splits a search query into one job per text.
@@ -20,11 +20,14 @@ class Dispatcher {
         this.WORKER = process.env.WORKER || DEFAULTWORKER;
     }
 
+    // at the moment only one job -> so not very necessary, but if one must increase the search to another paramater or several stations let keep it!
     formatJobs(searchString, station) {
-        if (0 == station.length) {
-            console.log('WARNING: No data are available, no jobs will be created.');
+        if (!station.includes(searchString)) {
+            console.log('WARNING: No such station available, no jobs will be created.');
+            return [];
         }
-        return station.map( t => { return {searchString: searchString, textTitle: t};});
+        return [{searchString: searchString, station: searchString }]
+        //return station.map( t => { return {searchString: searchString, textTitle: t};});
     }
 
     dispatchSearch(searchString, jobs, socket) {
@@ -38,10 +41,11 @@ class Dispatcher {
 
         setTimeout( () => socket.emit('done', {msg: 'timeout'}), this.TIMEOUT);
 
+        // promise.all -> wait for all jobs to be completed!
         return Promise.all(jobs.map( j => {
-            let title = j.textTitle.replaceAll(' ','+');
-            let search = j.searchString.replaceAll(' ','+');
-            let url = baseurl + '/' + title + '/' +search;
+            // equivalent of for loop
+            let station = j.station;
+            let url = baseurl + '/' + encodeURIComponent(station) ;
             console.log('Using url:', url);
             return fetch(url)
                 .then(res => res.json())

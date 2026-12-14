@@ -7,7 +7,7 @@ const os = require('os');
 const DataManager = require('./dataManager');
 const ActiveSearchStrategy = require('./IAGAcodeSearcher');
 
-// Express setup
+// Express setup -> to talk with the dispatcher!
 // --------------------
 var router = express.Router();
 router.get('/:stationCode', startSearch);

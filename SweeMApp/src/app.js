@@ -74,7 +74,7 @@ io.on('connection', socket => {
         // Fetch the available texts from TextManager
         // Let the Dispatcher format them as "jobs"
         // Then dispatch the search
-        let tm = new DataManager();
+        let tm = new DataManager(); //object to talk to the database
         let dispatcher = new Dispatcher();
         return tm.connect()
             .then( tm.listStation ) // function in the DataManager file!
