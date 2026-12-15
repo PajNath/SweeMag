@@ -46,21 +46,30 @@ class DataManager {
   
     }
 
-    addData(station, data) {
+    async addData(station, data) {
         data = data || ''; 
         console.log('Storing data to database');
         let lines = data.split(/\n/);
+        //let datafound = [];
+
         lines.forEach(line=>{
             let mag = line.trim().split(/\s+/);
-            if (mag.length===9){
+
+            // should get the second line of the file!
+            if (mag.length===9 && Number(mag[0]) >= 1900){
                 new Data({station:station,
                     dbtime: new Date(`${mag[0]}-${mag[1]}-${mag[2]}T${mag[3]}:${mag[4]}:${mag[5]}Z`),
                     X: Number(mag[6]),
                     Y: Number(mag[7]),
                     Z: Number(mag[8]),
                 })
-                .save()
-                .catch(err=> console.log('Error when uploading data to db:',err.message))
+            // const saveTheData = datafound.map(datafound => {
+            //     return datafound.save();
+            // });
+            // await Promise.all(saveTheData);
+            // console.log('data found saved to db');
+            .save()
+            .catch(err => console.log('Error when uploading data to db:',err.message))
             }
         });
     }
