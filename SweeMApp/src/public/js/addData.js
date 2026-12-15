@@ -3,8 +3,8 @@
     const socket= io();
 
     function addData() {
-        station = $('#textstation').val();
-        time_period = $('#textperiod').val();
+        const station = $('#textstation').val();
+        const time_period = $('#textperiod').val();
         console.log('Add button clicked, data:', station, time_period);
         // this line add the spinning icon on the webpage ...
         $('#Status').html('<i class="fas fa-spinner fa-spin fa-2x"></i>');

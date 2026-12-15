@@ -1,7 +1,7 @@
-version: "4.3"
+version: "4.4"
 services:
   app:
-    image: sweet-testvs4
+    image: sweemapp
     ports:
       - 8082:3000
     volumes:
@@ -12,7 +12,7 @@ services:
       TIMEOUT: 10
 
   worker:
-    image: sweetworker-testvs1
+    image: sweemworker
     volumes:
       - ./SweeMWorker/src:/app/src
     deploy:
