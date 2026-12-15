@@ -105,6 +105,13 @@ io.on('connection', socket => {
             .then(res => res.text())
             .then(sta => {
                 console.log('Fetched station: ', sta.substring(1,80))
+
+                //Do not call the addData if no data are available on the FMI website!
+                // take the exact error message of FMI
+                if (sta.includes('No data for specified stations on given date')){
+                    throw new Error('No magnetic data are available for station ' + station + ' on ' + starttime);
+                }
+
                 let tm = new DataManager();
                 return tm.connect()
                     .then( () => tm.addData(station, sta) )
@@ -112,8 +119,8 @@ io.on('connection', socket => {
             .then( () => socket.emit('stationAdded', station) )
             .then(() => console.log('Station added.'))
             .catch( (err) => {
-                console.log('Could not add station. Downloading failed. Error', err);
-                socket.emit('abort', 'Could not add station.');
+                console.log('Could not add station. Downloading failed. ', err.message);
+                socket.emit('abort', err.message);
             });
             
     }

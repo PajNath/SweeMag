@@ -22,8 +22,8 @@
 
    // If something goes wrong ... abort the connection 
    socket.on('abort', msg => {
-       console.log('Received abort, msg');
-        $('#Status').html('');       
+       console.log('Received abort', msg);
+        $('#Status').text(msg);       
    });
 
     socket.on('clientConnect', msg => {

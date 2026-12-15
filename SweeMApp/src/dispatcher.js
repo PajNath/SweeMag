@@ -49,7 +49,11 @@ class Dispatcher {
             console.log('Using url:', url);
             return fetch(url)
                 .then(res => res.json())
-                .then(res => res.forEach( t => socket.emit('answer', JSON.stringify(t))));
+                .then(res => {
+                    console.log('Debugging - Worker returned:', res);
+                    return res.forEach( t => socket.emit('answer', JSON.stringify(t)));
+                });
+                //.then(res => res.forEach( t => socket.emit('answer', JSON.stringify(t))));
         }))
         .then( () => socket.emit('done', {msg: 'done'}));
     }

@@ -12,16 +12,19 @@ $(function(){
             $('#SearchStatus').html('<i class="fas fa-spinner fa-spin fa-2x"></i>');
             console.log('searching for ', params);
             socket.emit('search', params);
-            $('#Results').html('<ul>\n');            
+            $('#Results').html('<b>' + params.search + ':</b><ul>\n');            
         }});
 
     socket.on('answer', msg => {
         parsed = JSON.parse(msg);
-        $('#Results').append('<li><b>' + parsed.textTitle + '</b> ' + parsed.contents + '\n');
+        $('#Results').append('<li>' + parsed.startdd + ' - ' + parsed.enddd + '</li>\n');
     });
 
-    socket.on('done', () => {
+    socket.on('done', msg => {
         console.log('All parts received');
+        if (msg.msg == 'no data available'){
+            $('#Results').html('This station does not have data yet.');
+        }
         $('#SearchStatus').html('');
         $('#Results').append('</ul>\n');
         $('#WorkerHeading').html('');

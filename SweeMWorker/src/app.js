@@ -26,7 +26,7 @@ async function startSearch(req, res) {
     try {
         //waiting to mongo connection to avoid crashing the app...
         await newdataManager.connect();
-        let stationSearcher = new ActiveSearchStrategy();
+        let stationSearcher = new IAGAcodeSearcher();
         console.log('Searching station: ', stationCode);
         //because search function async -> should also wait to getthe results!
         let dates = await stationSearcher.search(stationCode);
