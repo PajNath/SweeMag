@@ -38,8 +38,8 @@ spec:
     spec:
       containers:
       - name: sweemagapp
-        image: sweemapp:latest
-        imagePullPolicy: Never
+        image: pajnath/sweemagapp:app
+        # imagePullPolicy: Never
         # volumeMounts:
         # - mountPath: /app/src
         #   name: source-dir
@@ -96,8 +96,8 @@ spec:
     spec:
       containers:
       - name: sweemworker
-        image: sweemworker:latest
-        imagePullPolicy: Never
+        image: pajnath/sweemagapp:worker
+        # imagePullPolicy: Never
         # volumeMounts:
         # - mountPath: /app/src
         #   name: source-dir
