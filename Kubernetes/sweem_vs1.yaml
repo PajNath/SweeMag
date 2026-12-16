@@ -1,0 +1,204 @@
+# SweeMag App (3 microservices: mongodb, sweemapp for the main app, sweemworker for the worker and search)
+# --------------------
+# - Deployment to launch the containers of the corresponding images in a pod.
+# - Sweemapp: Service (type: LoadBalancer) to open up the app to the world (localhost, at least).
+# - Sweemworker: Service (type: ClusterIP) only need to communicate within Kubernetes with mongo and sweemapp.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sweemagapp-service
+  labels:
+    app: sweemapp
+spec:
+  type: LoadBalancer
+  ports:
+  - name: http
+    port: 3000
+    nodePort: 30001
+    protocol: TCP
+  selector:
+    app: sweemapp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sweemagapp
+  labels:
+    app: sweemapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sweemapp
+  template:
+    metadata:
+      labels:
+        app: sweemapp
+    spec:
+      containers:
+      - name: sweemagapp
+        image: sweemapp:latest
+        imagePullPolicy: Never
+        # volumeMounts:
+        # - mountPath: /app/src
+        #   name: source-dir
+        ports:
+        - containerPort: 3000
+        env:
+        - name: TEXTSTORE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: sweemapp-config
+              key: textstore_host
+              # key: textstore_replicaset
+        - name: WORKER
+          value: "sweemworker-service"
+      # volumes:
+      # - name: source-dir
+      #   hostPath:
+      #     path: /tmp
+      #     type: Directory
+---
+# SweeMag Worker microservice for the serach of stations and dates in the mongodb
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sweemworker-service
+  labels:
+    app: sweemworker
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 3000
+    targetPort: 3000
+    protocol: TCP
+  selector:
+    app: sweemworker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sweemworker
+  labels:
+    app: sweemworker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sweemworker
+  template:
+    metadata:
+      labels:
+        app: sweemworker
+    spec:
+      containers:
+      - name: sweemworker
+        image: sweemworker:latest
+        imagePullPolicy: Never
+        # volumeMounts:
+        # - mountPath: /app/src
+        #   name: source-dir
+        ports:
+        - containerPort: 3000
+        env:
+        - name: TEXTSTORE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: sweemapp-config
+              key: textstore_host
+              # key: textstore_replicaset
+      # volumes:
+      # - name: source-dir
+      #   hostPath:
+      #     path: /tmp
+      #     type: Directory
+---
+# TextStore
+# --------------------
+# - one container per pod running the image mongodb
+# - one headless service to access them.
+# - Two persistentVolumeClaims/mounts: textstore-data, and mongo-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: textstore-service
+  labels:
+    app: textstore
+spec:
+  # ClusterIP: None (this was for the replica of database)
+  ports:
+  - port: 27017
+    targetPort: mongodb-port
+  selector:
+    app: textstore
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: textstore
+  labels:
+    app: textstore
+spec:
+  serviceName: textstore-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: textstore
+  template:
+    metadata:
+      labels:
+        app: textstore
+    spec:
+      containers:
+      - name: textstore
+        image: mongo
+        # this was for the replica of database
+        # command: ["mongod", "--bind_ip", "0.0.0.0", "--replSet", "MainRepSet"]
+        command: ["mongod", "--bind_ip", "0.0.0.0"]
+        readinessProbe:
+          exec:
+            command: ["mongosh", "--eval", "db.adminCommand({ping: 1})"]
+        ports:
+        - containerPort: 27017
+          name: mongodb-port
+        volumeMounts:
+        - name: textstore-data
+          mountPath: /data/db
+        - name: mongo-config
+          mountPath: /data/configdb
+  volumeClaimTemplates:
+    - metadata:
+        name: textstore-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: 
+            storage: 1Gi
+    - metadata:
+        name: mongo-config
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: 
+            storage: 5Mi          
+---
+# ConfigMap to store TEXTSTORE_HOST variable in
+# --------------------
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sweemapp-config
+  labels:
+    data: config
+data:
+  textstore_host: "NOTSET"
+#   textstore_replicaset: "mongodb://textstore-0.textstore-service.default.svc.cluster.local:27017,\
+# textstore-1.textstore-service.default.svc.cluster.local:27017,\
+# textstore-2.textstore-service.default.svc.cluster.local:27017/\
+# textStore?replicaSet=MainRepSet"
+---
