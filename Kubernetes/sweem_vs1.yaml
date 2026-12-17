@@ -39,7 +39,7 @@ spec:
       containers:
       - name: sweemagapp
         image: pajnath/sweemagapp:app
-        # imagePullPolicy: Never
+        imagePullPolicy: Always
         # volumeMounts:
         # - mountPath: /app/src
         #   name: source-dir
@@ -97,7 +97,7 @@ spec:
       containers:
       - name: sweemworker
         image: pajnath/sweemagapp:worker
-        # imagePullPolicy: Never
+        imagePullPolicy: Always
         # volumeMounts:
         # - mountPath: /app/src
         #   name: source-dir
@@ -155,7 +155,7 @@ spec:
     spec:
       containers:
       - name: textstore
-        image: mongo
+        image: mongo 
         # this was for the replica of database
         # command: ["mongod", "--bind_ip", "0.0.0.0", "--replSet", "MainRepSet"]
         command: ["mongod", "--bind_ip", "0.0.0.0"]
