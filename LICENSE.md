@@ -1,10 +1,15 @@
-SweeMag
+# SweeMag
 
-Copyright © 2026 A N G Schillings
+Copyright © 2026 A N G Schillings 
+
 Required Notice: Copyright 2026 A N G Schillings
+
 SweeMag is licensed under the PolyForm Noncommercial License 1.0.0.
+
 The software may be used, modified, and distributed for noncommercial purposes, including scientific research, education, and personal experimentation, in accordance with the license terms.
+
 Commercial use requires separate permission from the copyright holder.
+
 The full license terms are provided below.
 
 
